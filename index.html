@@ -22,9 +22,10 @@ body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.4 "Baloo 2",ui-r
 padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
 button:focus-visible{outline:4px solid var(--blue);outline-offset:3px}
-.app{max-width:1240px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;padding:12px 16px 16px}
+.app{max-width:1240px;margin:0 auto;height:100vh;height:100dvh;display:flex;flex-direction:column;padding:12px 16px 16px;overflow:hidden}
 header{display:flex;align-items:center;gap:12px;min-height:64px}
-h1{margin:0;font-size:clamp(32px,6vw,52px);line-height:1.05;font-weight:800;flex:1}
+h1{margin:0;font-size:clamp(26px,4.6vw,50px);line-height:1.05;font-weight:800;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header .btn{font-size:20px;min-height:56px;padding:8px 18px;flex:none}
 .round{width:64px;height:64px;border-radius:50%;background:var(--panel);display:grid;place-items:center;flex:none;box-shadow:0 4px 0 rgba(0,0,0,.18)}
 .round svg{width:34px;height:34px}
 .round:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.18)}
@@ -35,8 +36,10 @@ h1{margin:0;font-size:clamp(32px,6vw,52px);line-height:1.05;font-weight:800;flex
 @keyframes pulse{50%{transform:scale(1.6);opacity:.5}}
 .msg{background:var(--panel);border-radius:18px;padding:10px 16px;margin:8px 0;font-size:17px;color:var(--soft)}
 .msg:empty{display:none}
+.hint{background:var(--panel);border-radius:18px;padding:10px 16px;font-size:20px;font-weight:700}
+.hint:empty{display:none}
 /* home path */
-.path{flex:1;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:18px;align-content:start;padding:12px 0 20px}
+.path{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:18px;align-content:start;padding:12px 0 20px}
 .lv{position:relative;background:var(--panel);border-radius:28px;padding:16px 10px 12px;display:flex;flex-direction:column;align-items:center;gap:6px;box-shadow:0 6px 0 rgba(0,0,0,.18);min-height:170px}
 .lv:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.18)}
 .lv .num{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;font-size:36px;font-weight:800;color:#fff}
@@ -51,13 +54,14 @@ h1{margin:0;font-size:clamp(32px,6vw,52px);line-height:1.05;font-weight:800;flex
 .stage{flex:1;display:flex;flex-direction:column;gap:12px;min-height:0}
 .top2{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .ltitle{font-size:clamp(26px,4.5vw,40px);font-weight:800;line-height:1.05;flex:1}
-.big{display:flex;align-items:center;justify-content:center;gap:clamp(16px,4vw,48px);flex:1;min-height:200px}
-.target{width:clamp(150px,26vw,240px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:clamp(80px,15vw,150px);font-weight:800;line-height:1;box-shadow:0 10px 0 rgba(0,0,0,.2);transition:transform .15s}
+.big{display:flex;align-items:center;justify-content:center;gap:clamp(16px,4vw,48px);flex:1;min-height:0}
+.target{width:clamp(96px,min(26vw,22vh),240px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:clamp(56px,min(15vw,13vh),150px);font-weight:800;line-height:1;box-shadow:0 10px 0 rgba(0,0,0,.2);transition:transform .15s}
 .target.ok{animation:pop .45s}
 .target.no{animation:wob .4s}
 @keyframes pop{40%{transform:scale(1.18)}}
 @keyframes wob{25%{transform:translateX(-14px)}75%{transform:translateX(14px)}}
-.heard{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:120px}
+.heard{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:140px}
+.heard .cheer{font-size:clamp(22px,3.6vw,36px);min-height:1.3em;white-space:nowrap}
 .heard .lab{font-size:16px;color:var(--soft);font-weight:700}
 .heard .hn{width:96px;height:96px;border-radius:24px;background:var(--panel);display:grid;place-items:center;font-size:56px;font-weight:800}
 .cheer{font-size:clamp(28px,5vw,44px);font-weight:800;color:var(--blue);min-height:1.2em;text-align:center}
@@ -68,14 +72,36 @@ h1{margin:0;font-size:clamp(32px,6vw,52px);line-height:1.05;font-weight:800;flex
 .bar{height:16px;border-radius:10px;background:var(--panel);overflow:hidden}
 .bar div{height:100%;background:var(--F);width:0;transition:width .3s}
 /* keyboard */
-.kb{position:relative;height:clamp(170px,30vh,340px);display:flex;gap:4px;padding:8px;background:var(--black);border-radius:20px;flex:none}
-.kw{flex:1;background:var(--white);border-radius:0 0 12px 12px;position:relative;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding-bottom:10px;font-weight:800;font-size:22px;color:#333;transition:background .08s}
-.kw .cd{width:clamp(26px,4vw,38px);height:clamp(26px,4vw,38px);border-radius:50%;display:grid;place-items:center;color:#fff;font-size:clamp(16px,2.4vw,22px)}
+.keys{flex:none;display:flex;flex-direction:column;gap:8px}
+.ovw{position:relative;height:46px;background:var(--black);border-radius:10px;padding:3px}
+.ovw .in,.kb .in{position:relative;height:100%}
+.kb{position:relative;height:clamp(140px,26vh,320px);padding:8px;background:var(--black);border-radius:20px}
+.kw{position:absolute;top:0;bottom:0;background:var(--white);border-radius:0 0 10px 10px;border-right:4px solid var(--black);display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;padding:0 0 10px;font-weight:800;color:#333;transition:background .08s}
+.kw .cd{width:min(36px,80%);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:clamp(14px,2.2vw,20px)}
+.kw .oc{font-size:clamp(10px,1.4vw,14px);line-height:1;color:#555;text-align:center}
+.kw .mid{position:absolute;top:62%;width:12px;height:12px;border-radius:50%;background:var(--C)}
+.kk{position:absolute;top:0;height:60%;background:var(--black);border-radius:0 0 8px 8px;border:2px solid #000;box-shadow:inset 0 -6px 0 #444;z-index:2}
+.ovw .kw{border-right:1px solid #999;border-radius:0 0 2px 2px;padding:0}
+.ovw .kk{border-width:1px;box-shadow:none;border-radius:0 0 2px 2px}
+.ovw .mid{top:auto;bottom:3px;width:6px;height:6px}
+.win{position:absolute;top:-3px;bottom:-3px;border:3px solid var(--coral);border-radius:6px;background:rgba(255,90,95,.18);pointer-events:none;z-index:3}
 .kw.glow{background:#fff3a0;box-shadow:inset 0 -14px 0 var(--k);animation:glow 1s infinite}
+.ovw .kw.glow{box-shadow:none;background:#ffe55c}
 @keyframes glow{50%{background:#ffe55c;box-shadow:inset 0 -26px 0 var(--k)}}
-.kw.press,.kk.press{filter:brightness(.8);transform:translateY(2px)}
-.kw.mid::after{content:"";position:absolute;top:10px;width:12px;height:12px;border-radius:50%;background:var(--C)}
-.kk{position:absolute;top:8px;height:58%;background:var(--black);border-radius:0 0 8px 8px;border:2px solid #000;box-shadow:inset 0 -6px 0 #444;z-index:2}
+.kw.hit,.kk.hit{background:var(--k) !important}
+.kw.press,.kk.press{filter:brightness(.8)}
+.kbbar{display:flex;align-items:center;gap:10px}
+.kbbar .round{width:48px;height:48px;font-size:22px;font-weight:800}
+.kblab{flex:1;text-align:center;font-weight:700;font-size:18px}
+.mstate{display:flex;align-items:center;gap:12px;flex-wrap:wrap;border-radius:16px;padding:6px 14px;margin:6px 0 2px;font-weight:700;font-size:18px;background:var(--panel)}
+.mstate.on{background:var(--F);color:#fff}
+.mstate.bad{background:var(--coral);color:#fff}
+.mstate .meter{flex:1;min-width:120px;height:18px;border-radius:9px;background:rgba(255,255,255,.35);overflow:hidden}
+.mstate .meter i{display:block;height:100%;width:0;background:#fff;border-radius:9px;transition:width .08s}
+.mstate .hearing{min-width:5.5em}
+.mstate .tip{flex-basis:100%;font-weight:500;font-size:17px}
+.mstate .tip:empty{display:none}
+.mstate .btn{font-size:22px;min-height:56px;padding:10px 24px}
 .done-card{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center}
 .done-card .bigstars{font-size:clamp(64px,14vw,120px);letter-spacing:8px;line-height:1}
 .btn{background:var(--coral);color:#fff;font-weight:800;font-size:26px;padding:14px 34px;border-radius:40px;box-shadow:0 6px 0 rgba(0,0,0,.2);min-height:64px}
@@ -85,7 +111,7 @@ h1{margin:0;font-size:clamp(32px,6vw,52px);line-height:1.05;font-weight:800;flex
 .hide{display:none !important}
 .burst{position:fixed;pointer-events:none;width:14px;height:14px;border-radius:50%;z-index:9;animation:fly .9s ease-out forwards}
 @keyframes fly{to{transform:translate(var(--dx),var(--dy)) scale(.3);opacity:0}}
-@media(max-height:620px){.big{min-height:130px}.target{width:130px;font-size:80px}}
+@media(max-height:620px){.track{padding:6px 14px}.ovw{height:34px}}
 @media(prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}
 </style>
 </head>
@@ -94,25 +120,23 @@ h1{margin:0;font-size:clamp(32px,6vw,52px);line-height:1.05;font-weight:800;flex
   <header>
     <button class="round hide" id="homeBtn" aria-label="Home"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 2 12h3v8h5v-6h4v6h5v-8h3z"/></svg></button>
     <h1 id="h1">Piano Path</h1>
+    <button class="btn alt hide" id="demoBtn">&#9654; Hear song</button>
     <button class="round" id="sayBtn" aria-label="Hear it"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg></button>
     <button class="round mic" id="micBtn" aria-label="Listen to my piano"><span class="dot"></span><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-3.1A7 7 0 0 0 19 11z"/></svg><span id="micTxt">Listen</span></button>
   </header>
   <div class="msg" id="msg"></div>
+  <div class="mstate hide" id="mstate"></div>
 
   <section id="home" class="path"></section>
 
   <section id="lesson" class="stage hide">
-    <div class="top2">
-      <div class="ltitle" id="lt"></div>
-      <button class="btn alt" id="demoBtn">&#9654; Hear song</button>
-    </div>
+    <div class="hint" id="hint"></div>
     <div class="bar"><div id="prog"></div></div>
     <div class="track" id="track"></div>
     <div class="big">
       <div class="target" id="target">C</div>
-      <div class="heard"><div class="lab">You played</div><div class="hn" id="hn">-</div></div>
+      <div class="heard"><div class="lab">You played</div><div class="hn" id="hn">-</div><div class="cheer" id="cheer"></div></div>
     </div>
-    <div class="cheer" id="cheer"></div>
   </section>
 
   <section id="done" class="done-card hide">
@@ -124,18 +148,22 @@ h1{margin:0;font-size:clamp(32px,6vw,52px);line-height:1.05;font-weight:800;flex
     </div>
   </section>
 
-  <div class="kb" id="kb"></div>
+  <div class="keys" id="keys">
+    <div class="ovw"><div class="in" id="ovw"></div></div>
+    <div class="kbbar"><button class="round" id="octL" aria-label="Lower keys">&#9664;</button><div class="kblab" id="kblab"></div><button class="round" id="octR" aria-label="Higher keys">&#9654;</button></div>
+    <div class="kb"><div class="in" id="kb"></div></div>
+  </div>
 </div>
 
 <script>
 /*DETECT-START*/
 // Pitch detection (YIN) and a note listener that turns a stream of audio frames into note presses.
 const NAMES=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
-function detectPitch(buf,sr){
+function detectPitch(buf,sr,gate=0.008){
   const n=buf.length;let rms=0;
   for(let i=0;i<n;i++)rms+=buf[i]*buf[i];
   rms=Math.sqrt(rms/n);
-  if(rms<0.008)return{f:-1,rms,clarity:0};
+  if(rms<gate)return{f:-1,rms,clarity:0};
   const W=Math.floor(n/2),minT=Math.floor(sr/1400),maxT=Math.min(W-2,Math.floor(sr/70));
   const d=new Float32Array(maxT+2);
   for(let t=1;t<=maxT+1;t++){let s=0;for(let i=0;i<W;i++){const x=buf[i]-buf[i+t];s+=x*x}d[t]=s}
@@ -153,18 +181,19 @@ function detectPitch(buf,sr){
 }
 function noteOf(f){const m=Math.round(69+12*Math.log2(f/440));return{midi:m,name:NAMES[((m%12)+12)%12],oct:Math.floor(m/12)-1}}
 class Listener{
-  constructor(){this.hist=[];this.armed=true;this.trough=1;this.last=null;this.lastAt=-1e9;this.skip=0}
+  constructor(){this.hist=[];this.armed=true;this.trough=1;this.last=null;this.lastAt=-1e9;this.skip=0;this.floor=0.001}
   // feed one frame; returns the note name when a new key press is heard, else null.
   // A held or fading note counts once. The same note counts again only after a new strike
   // (the newest sound gets louder again) or after a quiet gap.
   feed(buf,sr,now){
-    const p=detectPitch(buf,sr);
+    // the room's background noise level is learned, so quiet pianos still work
+    const p=detectPitch(buf,sr,Math.max(0.0015,this.floor*3));
+    if(p.rms<this.floor)this.floor+=(p.rms-this.floor)*0.3;else if(p.f<0&&p.rms<this.floor*4)this.floor+=(p.rms-this.floor)*0.02;
     // loudness of only the newest ~16 ms, to catch a new strike quickly
     let e=0;const k=Math.min(buf.length,768);for(let i=buf.length-k;i<buf.length;i++)e+=buf[i]*buf[i];
     const fresh=Math.sqrt(e/k);this.rms=p.rms;
     if(!this.armed&&now-this.lastAt>90){
-      if(p.rms<0.01){this.armed=true;this.hist=[]}
-      else if(fresh>this.trough*1.6&&fresh>this.trough+0.01){this.armed=true;this.hist=[];this.skip=1;this.trough=p.rms;return null}
+      if(fresh>this.trough*1.6&&fresh>this.trough+Math.max(0.002,this.floor)){this.armed=true;this.hist=[];this.skip=1;this.trough=p.rms;return null}
       this.trough=Math.min(this.trough,p.rms);
     }
     if(this.skip>0){this.skip--;return null}
@@ -191,7 +220,7 @@ const MIDI={C:60,D:62,E:64,F:65,G:67,A:69,B:71};
 const song=s=>s.trim().split(/\s+/).map(t=>{const[n,b]=t.split(':');return{n,b:b?+b:1}});
 const learn=s=>s.split(' ').map(n=>({n,b:1}));
 const LESSONS=[
- {t:'Find C',kind:'learn',notes:learn('C C C C'),say:'This is C. Look for the two black keys. C is the white key just before them. Play C four times.'},
+ {t:'Find C',kind:'learn',notes:learn('C C C C'),hint:'On your big piano, middle C is the 4th C from the left. It is near the middle, close to the Donner name.',say:'This is middle C. Look for two black keys together. C is the white key just before them. On your big piano, count the C keys from the left: one, two, three, four. The fourth C is middle C. It is near the middle, close to the Donner name. Play middle C four times.'},
  {t:'D and E',kind:'learn',notes:learn('C D E D C E D C'),say:'D is next to C. E is next to D. Play the key that shines.'},
  {t:'Hot Cross Buns',kind:'song',notes:song('E D C:2 E D C:2 C:.5 C:.5 C:.5 C:.5 D:.5 D:.5 D:.5 D:.5 E D C:2'),say:'Song time! Hot Cross Buns. Press hear song first, then play the shining keys.'},
  {t:'F and G',kind:'learn',notes:learn('E F G F E G F E'),say:'F is after E. G is after F. Play the key that shines.'},
@@ -242,26 +271,49 @@ function sayLocal(text){
 try{window.claude?.use?.('tts').then(t=>{tts=t}).catch(()=>{})}catch(e){}
 
 /* ---------- keyboard ---------- */
-const KEYS=[60,62,64,65,67,69,71,72,74,76];
-const BLACK=[[61,0],[63,1],[66,3],[68,4],[70,5],[73,7],[75,8]];
+// The top strip is the whole 88-key piano (A0 to C8), like the Donner. The big keyboard
+// below shows two octaves of it; the red box on the strip shows which part.
+const BL=new Set([1,3,6,8,10]);
+let oct=4; // big keyboard starts at C of this octave (4 = middle C)
+const isOn=()=>listening;
+function keysHTML(lo,hi,mini){
+  const wh=[];for(let m=lo;m<=hi;m++)if(!BL.has(m%12))wh.push(m);
+  const W=100/wh.length;let h='';
+  wh.forEach((m,i)=>{const n=NAMES[m%12];
+    h+=`<button class="kw" data-m="${m}" style="left:${i*W}%;width:${W}%;--k:${COL[n]}" aria-label="${n}${Math.floor(m/12)-1}">`
+      +(m===60?'<span class="mid"></span>':'')
+      +(mini?'':(n==='C'?`<span class="oc">${m===60?'Middle C':'C'+(Math.floor(m/12)-1)}</span>`:'')+`<span class="cd" style="background:${COL[n]}">${n}</span>`)+'</button>'});
+  for(let m=lo;m<=hi;m++)if(BL.has(m%12)){const i=wh.indexOf(m-1);if(i<0)continue;
+    h+=`<button class="kk" data-m="${m}" style="left:${(i+1)*W-W*.3}%;width:${W*.6}%;--k:#555" aria-label="black key"></button>`}
+  return{h,wh};
+}
+const OV=keysHTML(21,108,true);
 function drawKb(){
-  const kb=$('kb');
-  kb.innerHTML=KEYS.map(m=>{const n=NAMES[m%12];return`<button class="kw${m===60?' mid':''}" data-m="${m}" style="--k:${COL[n]}" aria-label="${n}"><span class="cd" style="background:${COL[n]}">${n}</span></button>`}).join('')
-   +BLACK.map(([m,i])=>`<button class="kk" data-m="${m}" aria-label="black key" data-i="${i}"></button>`).join('');
-  placeBlack();
+  const lo=12*(oct+1),hi=lo+24;
+  $('kb').innerHTML=keysHTML(lo,hi,false).h;
+  const a=OV.wh.indexOf(lo),b=OV.wh.indexOf(hi),W=100/OV.wh.length;
+  $('ovw').innerHTML=OV.h+`<div class="win" style="left:${a*W}%;width:${(b-a+1)*W}%"></div>`;
+  $('kblab').textContent=oct===4?'Middle C keys':oct<4?'Low keys':'High keys';
+  $('octL').disabled=oct<=1;$('octR').disabled=oct>=6;
+  if(st.screen==='lesson')step();
 }
-function placeBlack(){
-  const kb=$('kb'),w=kb.querySelectorAll('.kw');if(!w.length)return;
-  kb.querySelectorAll('.kk').forEach(k=>{const a=w[+k.dataset.i],r=a.offsetLeft+a.offsetWidth,bw=a.offsetWidth*.6;k.style.width=bw+'px';k.style.left=(r+2-bw/2)+'px'});
-}
-const kbro=new ResizeObserver(placeBlack);kbro.observe($('kb'));
+function setOct(o){o=Math.max(1,Math.min(6,o));if(o!==oct){oct=o;drawKb()}}
+$('octL').onclick=()=>setOct(oct-1);
+$('octR').onclick=()=>setOct(oct+1);
+$('ovw').addEventListener('pointerdown',e=>{const k=e.target.closest('[data-m]');if(k)setOct(Math.floor(+k.dataset.m/12)-1)}); // tap the strip to move the big keyboard there
 $('kb').addEventListener('pointerdown',e=>{
   const k=e.target.closest('[data-m]');if(!k)return;e.preventDefault();
-  const m=+k.dataset.m;tone(m,.8);k.classList.add('press');setTimeout(()=>k.classList.remove('press'),160);
+  const m=+k.dataset.m;k.classList.add('press');setTimeout(()=>k.classList.remove('press'),160);
+  if(isOn()){$('msg').textContent='Play on your piano. I am listening!';clearTimeout(msgT);msgT=setTimeout(()=>$('msg').textContent='',2500);return}
+  tone(m,.8);flash(m);
   if(!demoOn)played(NAMES[m%12],true);
 });
+let msgT=0;
 function glow(n,midi){
-  document.querySelectorAll('.kw').forEach(k=>k.classList.toggle('glow',n!=null&&+k.dataset.m===midi));
+  document.querySelectorAll('.kw,.kk').forEach(k=>k.classList.toggle('glow',n!=null&&+k.dataset.m===midi));
+}
+function flash(midi){
+  document.querySelectorAll(`[data-m="${midi}"]`).forEach(k=>{k.classList.add('hit');setTimeout(()=>k.classList.remove('hit'),400)});
 }
 
 /* ---------- screens ---------- */
@@ -279,14 +331,15 @@ function show(screen){
   st.screen=screen;
   for(const s of['home','lesson','done'])$(s).classList.toggle('hide',s!==screen);
   $('homeBtn').classList.toggle('hide',screen==='home');
-  $('h1').classList.toggle('hide',screen!=='home');
-  $('kb').classList.toggle('hide',screen==='done');
+  if(screen==='home')$('h1').textContent='Piano Path';
+  if(screen!=='lesson')$('demoBtn').classList.add('hide');
+  $('keys').classList.toggle('hide',screen==='done');
   if(screen==='home'){drawHome();glow(null)}
   snap();
 }
 function openLesson(i,speak){
-  st.li=i;st.pos=0;st.miss=0;show('lesson');
-  const l=LESSONS[i];$('lt').textContent=l.t;$('demoBtn').classList.toggle('hide',l.kind!=='song');
+  st.li=i;st.pos=0;st.miss=0;show('lesson');if(oct!==4){oct=4;drawKb()}
+  const l=LESSONS[i];$('h1').textContent=l.t;$('hint').textContent=l.hint||'';$('demoBtn').classList.toggle('hide',l.kind!=='song');
   $('track').innerHTML=l.notes.map(x=>`<b style="background:${COL[x.n]}">${x.n}</b>`).join('');
   $('cheer').textContent='';$('hn').textContent='-';$('hn').style.color='';
   step();
@@ -353,38 +406,72 @@ async function demo(){
 }
 
 /* ---------- microphone ---------- */
-async function startMic(){
-  const a=ctx();
-  if(!navigator.mediaDevices?.getUserMedia||!window.isSecureContext){micMsg();return}
-  try{
-    stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
-  }catch(e){micMsg(e&&e.name);return}
-  const src=a.createMediaStreamSource(stream),an=a.createAnalyser();an.fftSize=2048;src.connect(an);
-  const buf=new Float32Array(an.fftSize);listening=true;lis=new Listener();
-  $('micBtn').classList.add('on');$('micTxt').textContent='Listening';$('msg').textContent='';
+// The Listen tap does everything right away: it wakes the sound engine and asks for the
+// microphone. If the iPad keeps the sound engine asleep, a big "Tap to start" button shows.
+let micAt=0,maxLvl=0,micState='';
+function setState(k,tip){
+  micState=k;const el=$('mstate');el.classList.toggle('hide',!k);el.className='mstate'+(k?'':' hide')+(k==='listening'?' on':'')+(k==='blocked'||k==='inapp'||k==='error'?' bad':'');
+  const T={
+    asking:'Asking to use the microphone. Tap Allow.',
+    listening:'Listening',
+    tap:'',
+    blocked:'The microphone is blocked.',
+    inapp:'The microphone does not work here.',
+    error:'I could not start the microphone.'};
+  const TIP={
+    blocked:'On the iPad, open Settings, then Safari, then Microphone, and choose Allow. Then come back and tap Listen.',
+    inapp:'Open nshutiben-lab.github.io/piano-path in Safari, then tap Listen.',
+    error:'Close other apps that use the microphone, then tap Listen again.'};
+  if(k==='listening')el.innerHTML='<span>&#9679; Listening</span><span class="meter"><i id="lvl"></i></span><span class="hearing" id="hearing">Play!</span><span class="tip" id="tip"></span>';
+  else if(k==='tap')el.innerHTML='<button class="btn" id="wake">Tap here to start listening</button>';
+  else el.innerHTML=`<span>${T[k]||''}</span><span class="tip">${tip||TIP[k]||''}</span>`;
+  const w=$('wake');if(w)w.onclick=()=>{ctx();setTimeout(()=>{if(actx&&actx.state==='running'&&listening)setState('listening')},150)};
+  $('micBtn').classList.toggle('on',k==='listening'||k==='tap');$('micTxt').textContent=k==='listening'||k==='tap'?'Stop':'Listen';
+}
+function startMic(){
+  const a=ctx(); // wake the sound engine inside the tap
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.isSecureContext){setState('inapp');say('Open this in Safari to use the microphone.');return}
+  setState('asking');
+  const md=navigator.mediaDevices;
+  md.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}})
+    .catch(e=>(e&&(e.name==='OverconstrainedError'||e.name==='TypeError'))?md.getUserMedia({audio:true}):Promise.reject(e))
+    .then(s=>{stream=s;begin(a)})
+    .catch(e=>{const n=e&&e.name;setState(n==='NotAllowedError'||n==='SecurityError'?(window.self!==window.top?'inapp':'blocked'):'error');
+      say('I cannot hear the piano yet. Ask a grown up to help.')});
+}
+function begin(a){
+  a=actx||a;
+  const src=a.createMediaStreamSource(stream),an=a.createAnalyser(),mute=a.createGain();
+  an.fftSize=2048;mute.gain.value=0;src.connect(an);an.connect(mute);mute.connect(a.destination); // keeps the sound engine pulling microphone sound
+  const buf=new Float32Array(an.fftSize);listening=true;lis=new Listener();micAt=performance.now();maxLvl=0;
+  a.resume().catch(()=>{});
+  setState(a.state==='running'?'listening':'tap');
   say('I am listening. Play your piano!');
   const loop=()=>{
     if(!listening)return;
-    an.getFloatTimeDomainData(buf);
     const now=performance.now();
-    if(now>quietUntil&&!demoOn){const n=lis.feed(buf,a.sampleRate,now);if(n)played(n,false)}
+    if(a.state!=='running'){a.resume().catch(()=>{});if(micState==='listening'&&now-micAt>700)setState('tap')}
+    else{
+      if(micState==='tap')setState('listening');
+      an.getFloatTimeDomainData(buf);
+      if(now>quietUntil&&!demoOn){const n=lis.feed(buf,a.sampleRate,now);if(n){flash(lis.last);played(n,false)}}
+      else{let e=0;for(let i=0;i<buf.length;i++)e+=buf[i]*buf[i];lis.rms=Math.sqrt(e/buf.length)}
+      const r=lis.rms||0;maxLvl=Math.max(maxLvl,r);
+      const lv=$('lvl');if(lv)lv.style.width=Math.max(0,Math.min(100,(20*Math.log10(r+1e-6)+66)*2))+'%';
+      const he=$('hearing');if(he)he.textContent=lis.cur&&r>lis.floor*3?lis.cur.name+lis.cur.oct:'...';
+      const tp=$('tip');if(tp)tp.textContent=now-micAt>7000&&maxLvl<0.002?'I cannot hear anything yet. Play a bit louder, or put the iPad closer to the piano.':'';
+    }
     requestAnimationFrame(loop);
   };loop();
 }
-function stopMic(){listening=false;stream?.getTracks().forEach(t=>t.stop());stream=null;$('micBtn').classList.remove('on');$('micTxt').textContent='Listen'}
-function micMsg(name){
-  $('msg').textContent=name==='NotAllowedError'||name==='SecurityError'||!name
-    ?'The microphone is blocked here, so I cannot hear the piano. You can still tap the keys on the screen.'
-    :'I could not start the microphone. You can still tap the keys on the screen.';
-  say('I cannot hear the piano here. Tap the keys on the screen instead.');
-}
-$('micBtn').onclick=()=>listening?stopMic():startMic();
+function stopMic(){listening=false;stream?.getTracks().forEach(t=>t.stop());stream=null;setState('')}
+$('micBtn').onclick=()=>listening||micState==='asking'?stopMic():startMic();
 $('sayBtn').onclick=()=>{ctx();if(st.screen==='lesson'){const l=LESSONS[st.li];say(l.say+' Play '+l.notes[st.pos].n+'.')}else if(st.screen==='done')say('Press next for a new lesson.');else say('Hello! Tap number one to start. Each lesson gives you stars.')};
 $('homeBtn').onclick=()=>{demoOn=false;show('home')};
 $('demoBtn').onclick=demo;
 $('againBtn').onclick=()=>openLesson(st.li,false);
 $('nextBtn').onclick=()=>openLesson(Math.min(st.li+1,LESSONS.length-1),true);
-document.addEventListener('pointerdown',()=>ctx(),{once:true});
+document.addEventListener('pointerdown',()=>ctx(),true); // any tap wakes the sound engine
 
 /* ---------- keep place when the page reloads ---------- */
 function snap(){window.claude?.hot?.snapshot?.(()=>({screen:st.screen,li:st.li,pos:st.pos,miss:st.miss}))}
