@@ -147,6 +147,9 @@ header .btn{font-size:20px;min-height:56px;padding:8px 18px;flex:none}
 .gtr{flex:none;background:#7a4b2a;border-radius:20px;padding:6px;height:clamp(150px,27vh,300px)}
 .gtr svg{width:100%;height:100%;display:block}
 .gtr .dot{cursor:pointer}
+.sn{transition:opacity .4s}
+.sn.cur .hd{stroke:#1b1b2b;stroke-width:5}
+.sheet .ctl .speed button{min-height:48px}
 .gtr .dot.glow circle{animation:gpulse 1s infinite;transform-box:fill-box;transform-origin:center}
 @keyframes gpulse{50%{transform:scale(1.3)}}
 .gtr .dot.hit circle{stroke:#fff;stroke-width:6}
@@ -191,6 +194,7 @@ header .btn{font-size:20px;min-height:56px;padding:8px 18px;flex:none}
     <div id="sheetView" class="sheet hide">
       <div class="staff" id="staff"></div>
       <div class="ctl">
+        <div class="speed" id="smode"><button data-k="follow" class="on">Follow me</button><button data-k="time">Keep time</button></div>
         <button class="btn" id="goBtn">&#9654; Start</button>
         <div class="speed" id="speed"><button data-s="900" class="on">Slow</button><button data-s="700">Medium</button><button data-s="520">Fast</button></div>
         <div class="score" id="score"></div>
@@ -286,6 +290,7 @@ const GSTR=[{n:'E',m:64,lab:'high E'},{n:'B',m:59,lab:'B'},{n:'G',m:55,lab:'G'},
 const GPOS={C:[4,3],D:[3,0],E:[3,2],F:[3,3],G:[2,0],A:[2,2],B:[1,0]};
 const gMidi=n=>GSTR[GPOS[n][0]].m+GPOS[n][1];
 const gWhere=n=>{const[s,f]=GPOS[n];return GSTR[s].lab+' string, '+(f?'fret '+f:'no fingers')};
+const gSay=n=>{const[s,f]=GPOS[n];return(f?'Put a finger on the '+GSTR[s].lab+' string, at fret '+f:'Play the '+GSTR[s].lab+' string with no fingers')+'.'};
 const ICON={
  piano:'<svg viewBox="0 0 64 40" fill="none"><rect x="2" y="2" width="60" height="36" rx="4" fill="#fffdf6" stroke="currentColor" stroke-width="3"/><g fill="currentColor"><rect x="12" y="2" width="5" height="21"/><rect x="21" y="2" width="5" height="21"/><rect x="38" y="2" width="5" height="21"/><rect x="47" y="2" width="5" height="21"/></g><g stroke="currentColor" stroke-width="2"><path d="M19 23v15M32 2v36M45 23v15"/></g></svg>',
  keyboard:'<svg viewBox="0 0 64 40" fill="none"><rect x="2" y="2" width="60" height="36" rx="4" fill="currentColor"/><rect x="6" y="6" width="22" height="6" rx="2" fill="#3a86ff"/><circle cx="40" cy="9" r="3" fill="#ff5a5f"/><circle cx="50" cy="9" r="3" fill="#2a9d8f"/><rect x="6" y="16" width="52" height="19" fill="#fffdf6"/><g fill="currentColor"><rect x="12" y="16" width="4" height="11"/><rect x="20" y="16" width="4" height="11"/><rect x="32" y="16" width="4" height="11"/><rect x="40" y="16" width="4" height="11"/><rect x="48" y="16" width="4" height="11"/></g></svg>',
@@ -325,7 +330,7 @@ const TOUR={
 const LESSONS=[
  {t:'Start here',kind:'tour',notes:[]},
  {t:'Find C',kind:'learn',notes:learn('C C C C'),mid:true,
-   say:'This is middle C. Look for two black keys together. C is the white key just before them. Play middle C four times.',
+   say:'This is middle C. Look for two black keys together. C is the white key just before them.',sayEnd:'Play middle C four times.',
    sayG:'This is C. Put a finger on the A string at the third fret. Play C four times.'},
  {t:'D and E',kind:'learn',notes:learn('C D E D C E D C'),say:'D is next to C. E is next to D. Play the key that shines.',
    sayG:'D is the D string with no fingers. E is the D string at the second fret. Play the note that shines.'},
@@ -339,7 +344,7 @@ const LESSONS=[
  {t:'Twinkle Twinkle',kind:'song',notes:song('C C G G A A G:2 F F E E D D C:2 G G F F E E D:2 G G F F E E D:2 C C G G A A G:2 F F E E D D C:2'),say:'Song time! Twinkle Twinkle Little Star. Press hear song first, then play.'},
  {t:'Ode to Joy',kind:'song',notes:song('E E F G G F E D C C D E E:1.5 D:.5 D:2 E E F G G F E D C C D E D:1.5 C:.5 C:2'),say:'Big song! Ode to Joy. Press hear song first, then play.'}
 ];
-const lessonSay=l=>isG()&&l.sayG?l.sayG:l.mid?l.say.replace('Play middle C',I().midSay+' Play middle C'):l.say;
+const lessonSay=l=>isG()&&l.sayG?[l.sayG]:l.mid?[l.say,I().midSay,l.sayEnd]:[l.say];
 const lessonHint=l=>isG()?(l.kind==='learn'?[...new Set(l.notes.map(x=>x.n))].map(n=>n+': '+gWhere(n)).join('   '):''):(l.mid?I().midHint:'');
 const LOCK='<svg viewBox="0 0 24 24" width="34" height="34" fill="currentColor"><path d="M17 9V7A5 5 0 0 0 7 7v2H5v12h14V9zm-8-2a3 3 0 0 1 6 0v2H9z"/></svg>';
 const CHEERS=['Yes!','Great!','Super!','Nice!','Wow!','Good!'];
@@ -390,12 +395,40 @@ function tone(midi,dur=.9,when=0,vol=.5){
 function chime(){[72,76,79].forEach((m,i)=>tone(m,.25,i*.08,.25))}
 
 /* ---------- voice ---------- */
-function say(text){
-  if(tts){tts.speak(text,{rate:.9}).catch(()=>sayLocal(text));return}
-  sayLocal(text);
+// 1st choice: natural voice clips, made for free with the open Kokoro voice model and
+// stored next to the app (audio/clips.json says which clip has which words).
+// 2nd choice: the best voice the iPad has (Enhanced or Premium voices sound best).
+let clips={},voiceQ=[],voiceSrc=null,speaking=false,bestVoice=null;
+fetch('audio/clips.json').then(r=>r.ok?r.json():{}).then(j=>{clips=j||{}}).catch(()=>{});
+const clipBuf={};
+function loadClip(f){if(!clipBuf[f])clipBuf[f]=fetch('audio/'+f).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>ctx().decodeAudioData(b,ok,no)));return clipBuf[f]}
+function pickVoice(){
+  try{const vs=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));if(!vs.length)return;
+    const score=v=>(/premium/i.test(v.name+v.voiceURI)?50:0)+(/enhanced/i.test(v.name+v.voiceURI)?40:0)+(/siri/i.test(v.name+v.voiceURI)?30:0)
+      +(/^(Samantha|Karen|Daniel|Moira|Tessa|Serena|Ava|Zoe|Allison|Susan|Kate|Google UK English Female|Google US English)/.test(v.name)?20:0)
+      +(/en-AU/i.test(v.lang)?3:/en-GB/i.test(v.lang)?2:/en-US/i.test(v.lang)?1:0)-(/(Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Wobble|Whisper|Zarvox|Trinoids|Organ|Jester|Superstar|Junior|Ralph|Fred|Grandpa|Grandma|Rocko|Shelley|Flo|Eddy|Reed|Sandy)/.test(v.name)?100:0);
+    bestVoice=vs.sort((a,b)=>score(b)-score(a))[0];
+  }catch(e){}
 }
-function sayLocal(text){
-  try{const s=window.speechSynthesis;if(!s)return;s.cancel();const u=new SpeechSynthesisUtterance(text);u.rate=.9;u.pitch=1.1;s.speak(u)}catch(e){}
+try{pickVoice();speechSynthesis.addEventListener('voiceschanged',pickVoice)}catch(e){}
+function hush(){voiceQ=[];try{voiceSrc&&voiceSrc.stop()}catch(e){}voiceSrc=null;try{speechSynthesis.cancel()}catch(e){}speaking=false}
+function say(parts){
+  hush();voiceQ=(Array.isArray(parts)?parts:[parts]).filter(Boolean);
+  if(voiceQ.length&&!voiceQ.every(t=>clips[t])&&tts&&!Object.keys(clips).length){const t=voiceQ.join(' ');voiceQ=[];tts.speak(t,{rate:.9}).catch(()=>sayLocal(t));return}
+  sayNext();
+}
+function sayNext(){
+  const t=voiceQ.shift();if(!t){speaking=false;return}
+  speaking=true;const f=clips[t];
+  if(f){const q=voiceQ;loadClip(f).then(buf=>{if(q!==voiceQ)return;const a=ctx(),src=a.createBufferSource(),g=a.createGain();g.gain.value=.9;src.buffer=buf;src.connect(g).connect(a.destination);
+      src.onended=()=>{if(voiceSrc===src){voiceSrc=null;sayNext()}};voiceSrc=src;src.start()})
+    .catch(()=>{if(q===voiceQ)sayLocal(t,sayNext)});return}
+  sayLocal(t,sayNext);
+}
+function sayLocal(text,then){
+  try{const s=window.speechSynthesis;if(!s){then&&then();return}
+    const u=new SpeechSynthesisUtterance(text);if(!bestVoice)pickVoice();if(bestVoice){u.voice=bestVoice;u.lang=bestVoice.lang}
+    u.rate=.92;u.pitch=1.05;u.onend=u.onerror=()=>{then&&then()};speaking=true;s.speak(u)}catch(e){then&&then()}
 }
 try{window.claude?.use?.('tts').then(t=>{tts=t}).catch(()=>{})}catch(e){}
 
@@ -530,7 +563,7 @@ function openLesson(i,speak){
   const l=LESSONS[i];$('h1').textContent=l.t;$('hint').textContent=lessonHint(l);
   $('track').innerHTML=l.notes.map(x=>`<b style="background:${COL[x.n]}">${x.n}</b>`).join('');
   $('hn').textContent='-';$('hn').style.color='';
-  setMode(l.kind==='tour'?'tour':'step');
+  setMode(l.kind==='tour'?'tour':l.kind==='song'?'sheet':'step');
   if(speak&&l.kind!=='tour')say(lessonSay(l));
 }
 function step(){
@@ -542,6 +575,7 @@ function step(){
   $('prog').style.width=(100*st.pos/l.notes.length)+'%';
   snap();
 }
+function expected(){if(st.screen!=='lesson')return null;const l=LESSONS[st.li];if(st.mode==='step')return l.notes[st.pos]?.n;if(st.mode==='sheet'&&sh&&sh.mode==='follow')return sh.ns[sh.idx]?.n;return null}
 function showHeard(n){
   const hn=$('hn');hn.textContent=n.replace('#','\u266f');hn.style.color=COL[n]||'var(--ink)';
   clearTimeout(heardTimer);heardTimer=setTimeout(()=>{hn.textContent='-';hn.style.color=''},1500);
@@ -571,7 +605,7 @@ function finish(r){ // r = share of mistakes
   $('doneTxt').textContent=last?'You played them all!':s===3?'Perfect!':'Great job!';
   $('nextBtn').classList.toggle('hide',last);
   chime();setTimeout(()=>tone(84,.6),300);
-  say(last?'Amazing! You finished every lesson!':s===3?'Perfect! You got three stars!':'Great job! You got '+s+(s>1?' stars!':' star!'));
+  say(last?'Amazing! You finished every lesson!':s===3?'Perfect! You got three stars!':s===2?'Great job! You got two stars!':'Good try! You got one star. Try again for more stars!');
 }
 function burst(el,c){
   if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
@@ -632,9 +666,33 @@ function buildSheet(){
     `<line x1="${HEAD}" x2="${HEAD}" y1="20" y2="${H-10}" stroke="var(--coral)" stroke-width="6" stroke-linecap="round"/>`;
   $('staff').innerHTML=`<svg data-h="${H}" viewBox="0 0 1000 ${H}" preserveAspectRatio="xMinYMid meet" role="img" aria-label="Music sheet for ${LESSONS[st.li].t}"><g id="mv">${m}</g>${fixed}</svg>`;
   fitSheet();
-  sh={ns,total,run:false,demo:false,t:-4,hits:0};
-  place(-2);setGlow(ns[0]&&ns[0].n);
-  $('score').textContent='';$('goBtn').innerHTML='&#9654; Start';
+  const mode=sMode();
+  sh={ns,total,mode,run:false,demo:false,t:-4,hits:0,idx:0,miss:0,view:0};
+  $('speed').classList.toggle('hide',mode!=='time');
+  $('smode').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.k===mode));
+  if(mode==='follow'){
+    $('goBtn').innerHTML='&#8635; Start again';$('score').textContent='Play the note on the red line';
+    place(0);markFollow();followLoop(sh);
+  }else{place(-2);setGlow(ns[0]&&ns[0].n);$('score').textContent='';$('goBtn').innerHTML='&#9654; Start'}
+}
+// "Follow me": the music waits for you. The next note sits on the red line, and the
+// music slides on each time you play the right note. Notes further ahead fade in as you go.
+let smode='follow';try{smode=localStorage.getItem('pp-smode')||'follow'}catch(e){}
+const sMode=()=>smode==='time'?'time':'follow';
+$('smode').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;smode=b.dataset.k;try{localStorage.setItem('pp-smode',smode)}catch(e){};stopSheet();buildSheet();
+  say(smode==='time'?'Press Start. When a note reaches the red line, play it.':'Play the note on the red line. The music moves when you play it right.')});
+function markFollow(){
+  sh.ns.forEach((o,i)=>{const e=$('sn'+i);if(!e)return;e.classList.toggle('cur',i===sh.idx);
+    e.style.opacity=i<sh.idx?'.45':i<=sh.idx+5?'1':'.12'});
+  const o=sh.ns[sh.idx];setGlow(o?o.n:null);
+}
+function followLoop(mine){
+  const tick=()=>{
+    if(sh!==mine||mine.mode!=='follow'||mine.demo||st.screen!=='lesson'||st.mode!=='sheet')return;
+    const o=mine.ns[Math.min(mine.idx,mine.ns.length-1)],goal=mine.idx>=mine.ns.length?mine.total:o.t;
+    mine.view+=(goal-mine.view)*.18;place(mine.view);
+    requestAnimationFrame(tick);
+  };requestAnimationFrame(tick);
 }
 function fitSheet(){ // stretch the music sideways to fill the box, so more notes show on a wide screen
   const s=$('staff').querySelector('svg'),w=$('staff').clientWidth,h=$('staff').clientHeight;if(!s||!w||!h)return;
@@ -649,8 +707,9 @@ function startSheet(demo){
   if(!sh)buildSheet();
   if(sh.run){stopSheet();buildSheet();return}
   buildSheet();ctx();
-  const bm=beatMs(),t0=performance.now()+(demo?0:4*bm);
+  const bm=demo?650:beatMs(),t0=performance.now()+(demo?0:4*bm);
   sh.run=true;sh.demo=!!demo;sh.bm=bm;sh.t0=t0;sh.next=0;demoOn=!!demo;
+  sh.ns.forEach((o,i)=>{const e=$('sn'+i);if(e){e.style.opacity='1';e.classList.remove('cur')}});
   $('goBtn').innerHTML='&#9632; Stop';if(demo)$('demoBtn').innerHTML='&#9632; Stop';
   if(!demo){for(let k=0;k<4;k++)setTimeout(()=>{if(sh&&sh.run)tone(96,.05,0,.3)},k*bm);$('score').textContent='Get ready...';}
   const loop=()=>{
@@ -667,8 +726,19 @@ function startSheet(demo){
   };requestAnimationFrame(loop);
 }
 function sheetHit(n){
-  if(!sh||!sh.run||sh.demo){showHeard(n);return}
   showHeard(n);
+  if(!sh)return;
+  if(sh.mode==='follow'&&!sh.demo){
+    const o=sh.ns[sh.idx];if(!o)return;
+    const e=$('sn'+sh.idx);
+    if(n===o.n){
+      o.st='hit';sh.hits++;if(e){const h=e.querySelector('.hd');h.setAttribute('stroke','#1a9a4a');h.setAttribute('stroke-width','6')}
+      sh.idx++;$('score').textContent=CHEERS[sh.hits%CHEERS.length]+' '+sh.idx+' / '+sh.ns.length;markFollow();
+      if(sh.idx>=sh.ns.length){const r=sh.miss/sh.ns.length;setTimeout(()=>finish(r),700)}
+    }else{sh.miss++;$('score').textContent='Try '+o.n+'!';e&&e.animate?.([{transform:'translateY(-6px)'},{transform:'translateY(6px)'},{transform:'none'}],{duration:300})}
+    return;
+  }
+  if(!sh.run||sh.demo)return;
   const t=sh.t;let best=-1,bd=9;
   sh.ns.forEach((o,i)=>{const d=Math.abs(o.t-t);if(!o.st&&o.n===n&&d<=WIN&&d<bd){bd=d;best=i}});
   if(best<0){$('score').textContent='Oops!';return}
@@ -679,11 +749,11 @@ function sheetHit(n){
 function endSheet(){
   const demo=sh.demo,hits=sh.hits,n=sh.ns.length;sh.run=false;demoOn=false;
   $('goBtn').innerHTML='&#9654; Start';$('demoBtn').innerHTML='&#9654; Hear song';
-  if(demo){buildSheet();say('Your turn! Press Start.');return}
+  if(demo){buildSheet();say(sMode()==='time'?'Your turn! Press Start.':'Your turn!');return}
   finish(1-hits/Math.max(1,n));
 }
 function stopSheet(){if(sh&&sh.run){sh.run=false;demoOn=false;$('goBtn').innerHTML='&#9654; Start';$('demoBtn').innerHTML='&#9654; Hear song'}}
-$('goBtn').onclick=()=>startSheet(false);
+$('goBtn').onclick=()=>{if(sMode()==='follow'&&!(sh&&sh.run)){buildSheet();return}startSheet(false)};
 
 /* ---------- play it for me ---------- */
 async function demo(){
@@ -751,7 +821,9 @@ function begin(a){
     else{
       if(micState==='tap')setState('listening');
       an.getFloatTimeDomainData(buf);
-      if(now>quietUntil&&!demoOn){const n=lis.feed(buf,a.sampleRate,now);if(n){flashNote(lis.last,n);played(n,false)}}
+      if(now>quietUntil&&!demoOn){const n=lis.feed(buf,a.sampleRate,now);
+        // while the voice talks, only the note he should play counts (and it stops the voice), so the voice is never taken for a wrong note
+        if(n&&(!speaking||n===expected())){if(speaking)hush();flashNote(lis.last,n);played(n,false)}}
       else{let e=0;for(let i=0;i<buf.length;i++)e+=buf[i]*buf[i];lis.rms=Math.sqrt(e/buf.length)}
       const r=lis.rms||0;maxLvl=Math.max(maxLvl,r);
       const lv=$('lvl');if(lv)lv.style.width=Math.max(0,Math.min(100,(20*Math.log10(r+1e-6)+66)*2))+'%';
@@ -766,8 +838,8 @@ $('micBtn').onclick=()=>listening||micState==='asking'?stopMic():startMic();
 $('sayBtn').onclick=()=>{ctx();
   if(st.screen==='lesson'){const l=LESSONS[st.li];
     if(st.mode==='tour')say(TOUR[inst||'piano'][st.tp]);
-    else if(st.mode==='sheet')say('Press Start. When a note reaches the red line, play it.');
-    else{const n=l.notes[st.pos].n;say(lessonSay(l)+' Play '+n+'.'+(isG()?' '+gWhere(n)+'.':''))}}
+    else if(st.mode==='sheet')say(sh&&sh.mode==='time'?'Press Start. When a note reaches the red line, play it.':'Play the note on the red line. The music moves when you play it right.');
+    else{const n=l.notes[st.pos].n;say([...lessonSay(l),'Play '+n+'.',isG()?gSay(n):''])}}
   else if(st.screen==='done')say('Press next for a new lesson.');
   else if(st.screen==='pick')say('What do you play? Piano, keyboard, or guitar? Tap one.');
   else say('Hello! Tap Start here first. Each lesson gives you stars.')};
@@ -776,6 +848,17 @@ $('demoBtn').onclick=demo;
 $('againBtn').onclick=()=>openLesson(st.li,false);
 $('nextBtn').onclick=()=>openLesson(Math.min(st.li+1,LESSONS.length-1),true);
 document.addEventListener('pointerdown',()=>ctx(),true); // any tap wakes the sound engine
+
+/* ---------- every line the app can say (used to make the voice clips) ---------- */
+window.__ppPhrases=()=>{const out=new Set(),keep=inst,add=x=>(Array.isArray(x)?x:[x]).forEach(t=>t&&out.add(t));
+  for(const k of Object.keys(INST)){inst=k;TOUR[k].forEach(add);LESSONS.forEach(l=>{if(l.kind!=='tour')add(lessonSay(l))});
+    add('Great! You play the '+INST[k].name.toLowerCase()+'. Start with the first lesson.');add('I am listening. Play your '+INST[k].name.toLowerCase()+'!')}
+  inst=keep;'CDEFGAB'.split('').forEach(n=>{add('Play '+n+'.');add(gSay(n))});
+  add(['Finish the lesson before this one first.','Amazing! You finished every lesson!','Perfect! You got three stars!','Great job! You got two stars!','Good try! You got one star. Try again for more stars!',
+    'Your turn!','Your turn! Press Start.','Open this in Safari to use the microphone.','I cannot hear you yet. Ask a grown up to help.',
+    'Press Start. When a note reaches the red line, play it.','Play the note on the red line. The music moves when you play it right.',
+    'Press next for a new lesson.','What do you play? Piano, keyboard, or guitar? Tap one.','Hello! Tap Start here first. Each lesson gives you stars.']);
+  return[...out]};
 
 /* ---------- keep place when the page reloads ---------- */
 function snap(){window.claude?.hot?.snapshot?.(()=>({screen:st.screen,li:st.li,pos:st.pos,miss:st.miss,inst}))}
